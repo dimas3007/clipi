@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from . import agent, captions, ingest, layout
-from .common import JOBS, REMOTION_PUBLIC, ROOT, account_lang, campaign_for, load_json, log, run, save_json
+from .common import JOBS, REMOTION_PUBLIC, ROOT, account_lang, campaign_for, default_provider, load_json, log, nvenc_ok, run, save_json
 from .transcribe import ensure_transcript, lang_hint
 
 FPS = 30
@@ -24,8 +24,10 @@ def video_codec(src: Path) -> str:
     return out[0] if out else ""
 
 
-def cut_clip(src: Path, start: float, end: float, out: Path, vfilter: str, gpu: bool = True) -> None:
+def cut_clip(src: Path, start: float, end: float, out: Path, vfilter: str, gpu: bool | None = None) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
+    if gpu is None:
+        gpu = nvenc_ok()
     venc = ["-c:v", "h264_nvenc", "-preset", "p5", "-rc", "vbr", "-cq", "20", "-b:v", "0"] if gpu \
         else ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20"]
     cmd = ["ffmpeg", "-y", "-loglevel", "error"]
@@ -166,7 +168,7 @@ def build(edl: dict, out_dir: Path, mode: str, fmt: str, opts: dict, on_ready=No
     Shorts are finished one at a time: each clip's props file is written (and `on_ready(path)` called,
     e.g. to render it) as soon as that clip is cut, while the next one is still being prepared."""
     whisper_model = opts.get("whisper", "medium")
-    provider = opts.get("provider", "claude")
+    provider = opts.get("provider") or default_provider()
     translate_to = opts.get("translate")  # e.g. "id"; None = keep original language
     infos, transcripts, facecams = {}, {}, {}
     out_fmt = fmt

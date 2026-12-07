@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .common import REMOTION, REMOTION_PUBLIC, TMP, fmt_ts, load_json, log, run, save_json
+from .common import REMOTION, REMOTION_PUBLIC, TMP, fmt_ts, load_json, log, nvenc_ok, run, save_json
 
 NPX = "npx.cmd" if sys.platform == "win32" else "npx"
 
@@ -223,6 +223,8 @@ def render(props: Path, out_mp4: Path, encoder: str = "nvenc", concurrency: int 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     rel_out = _rel(out_mp4)
     pdata = load_json(props)
+    if encoder == "nvenc" and not nvenc_ok():
+        encoder = "x264"  # no NVIDIA GPU: Remotion encodes on the CPU
     if encoder == "x264":
         _remotion([rel_out, "--codec=h264", "--x264-preset=veryfast"], props, concurrency)
         export_meta(pdata, out_mp4)

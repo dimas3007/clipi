@@ -53,6 +53,29 @@ def _load_dotenv() -> None:
 
 _load_dotenv()
 _lower_priority()  # after .env so CLIPPER_PRIORITY there is honored
+
+
+def default_provider() -> str:
+    """LLM that picks moments: claude (Claude Code CLI) | gemini (GEMINI_API_KEY) | manual. Set CLIPPER_PROVIDER."""
+    return (os.environ.get("CLIPPER_PROVIDER") or "claude").strip().lower()
+
+
+_NVENC: bool | None = None
+
+
+def nvenc_ok() -> bool:
+    """True when FFmpeg can encode with an NVIDIA GPU (h264_nvenc). CLIPPER_ENCODER=x264 forces the CPU."""
+    global _NVENC
+    if os.environ.get("CLIPPER_ENCODER", "").lower() == "x264":
+        return False
+    if _NVENC is None:
+        try:
+            r = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=256x256:d=0.1", "-frames:v", "1",
+                                "-c:v", "h264_nvenc", "-f", "null", "-"], capture_output=True, timeout=30)
+            _NVENC = r.returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            _NVENC = False
+    return _NVENC
 # Scratch for render frames and temp files. Set CLIPPER_SCRATCH to a faster drive (not C:) when the
 # project drive is a slow/SMR HDD: rendering writes thousands of small JPEG frames per clip.
 TMP = Path(os.environ.get("CLIPPER_SCRATCH") or ROOT / ".tmp")

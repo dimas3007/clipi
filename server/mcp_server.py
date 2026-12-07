@@ -117,7 +117,7 @@ def set_clips(job_id: str, clips: list[dict], title: str = "") -> dict:
 
 
 @mcp.tool()
-def auto_pick(job_id: str, provider: str = "claude", count: int | None = None) -> dict:
+def auto_pick(job_id: str, provider: str | None = None, count: int | None = None) -> dict:
     """Let the built-in agent (claude CLI or gemini) choose clips for an analyzed job. Blocks ~1 min."""
     edl = jobs.pick(job_id, {"provider": provider, **({"count": count} if count else {})}, repick=True)
     return edl or {"error": "provider manual: tulis clips lewat set_clips"}
@@ -139,7 +139,7 @@ def render_job(job_id: str, format: str | None = None, translate: str | None = N
 
 @mcp.tool()
 def make_compilation(topic: str, sources: list[str] | None = None, search: bool = False, videos: int = 5,
-                     count: int | str = "auto", format: str = "auto", provider: str = "claude",
+                     count: int | str = "auto", format: str = "auto", provider: str | None = None,
                      style: str = "countdown", focus: str = "best", target_seconds: int = 60,
                      target_minutes: int = 10, instruction: str = "") -> dict:
     """Build one video from one or more videos/streams.
@@ -166,7 +166,7 @@ def make_compilation(topic: str, sources: list[str] | None = None, search: bool 
 
 
 @mcp.tool()
-def agent_request(job_id: str, prompt: str, provider: str = "claude") -> dict:
+def agent_request(job_id: str, prompt: str, provider: str | None = None) -> dict:
     """Agent mode on an analyzed project: a free-text request such as "find every time he crashes into
     the police" (adds shorts to this project) or "make a 45 s short of his map reactions" /
     "make a 12 minute YouTube video of his best moments" (builds a montage / long video). The clipper's

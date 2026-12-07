@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from . import ingest
-from .common import JOBS, REMOTION_PUBLIC, load_json, log, run
+from .common import JOBS, REMOTION_PUBLIC, load_json, log, nvenc_ok, run
 
 
 def candidate_preview(job_id: str, start: float, end: float) -> str:
@@ -23,6 +23,7 @@ def candidate_preview(job_id: str, start: float, end: float) -> str:
                                               opts.get("max_height", 1080), bool(info.get("is_live")))
     log(f"Preview kandidat {start:.0f}-{end:.0f}s...")
     run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{start - offset:.2f}", "-i", str(src), "-t", f"{end - start:.2f}",
-         "-vf", "scale=-2:540", "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "28", "-c:a", "aac", "-b:a", "128k",
+         "-vf", "scale=-2:540",
+         *(["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "28"] if nvenc_ok() else ["-c:v", "libx264", "-preset", "veryfast", "-crf", "28"]), "-c:a", "aac", "-b:a", "128k",
          "-movflags", "+faststart", str(out)])
     return "/" + rel

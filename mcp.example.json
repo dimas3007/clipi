@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "clipper": {
+      "command": "C:/path/to/clipi/.venv/Scripts/python.exe",
+      "args": ["C:/path/to/clipi/server/mcp_server.py"]
+    }
+  }
+}

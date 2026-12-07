@@ -314,12 +314,17 @@ def _ask_claude(prompt: str, model: str | None = None) -> str:
     return res.stdout
 
 
-def _ask_gemini(prompt: str, model: str | None = None) -> str:
+def _ask_gemini(prompt: str, fast: bool = False) -> str:
+    """fast=True for the many small scan calls (GEMINI_SCAN_MODEL), else the main pick (GEMINI_MODEL)."""
     from google import genai
 
+    if not os.environ.get("GEMINI_API_KEY") and not os.environ.get("GOOGLE_API_KEY"):
+        raise SystemExit("GEMINI_API_KEY belum diisi di .env (ambil di https://aistudio.google.com/apikey).")
     client = genai.Client()  # reads GEMINI_API_KEY
+    model = (os.environ.get("GEMINI_SCAN_MODEL", "gemini-flash-latest") if fast
+             else os.environ.get("GEMINI_MODEL", "gemini-pro-latest"))
     resp = client.models.generate_content(
-        model=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+        model=model,
         contents=prompt,
         config={"response_mime_type": "application/json"},
     )
@@ -327,10 +332,11 @@ def _ask_gemini(prompt: str, model: str | None = None) -> str:
 
 
 def ask(provider: str, prompt: str, model: str | None = None) -> str:
-    """model: Claude model id override (e.g. a faster one for many small calls); ignored for Gemini."""
+    """model: Claude model id override (e.g. a faster one for many small calls). For Gemini any override
+    means "use the fast scan model"."""
     if provider == "claude":
         return _ask_claude(prompt, model)
-    return _ask_gemini(prompt)
+    return _ask_gemini(prompt, fast=model is not None)
 
 
 def validate(edl: dict, durations: dict, mode: str, default_job: str | None = None) -> dict:

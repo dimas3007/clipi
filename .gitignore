@@ -1,6 +1,7 @@
 # Secrets and logins (never commit)
 .env
 .env.*
+!.env.example
 .cache/
 *cookies*.txt
 

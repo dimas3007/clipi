@@ -49,7 +49,7 @@ export function Compile({go, initialUrls}: {go: (v: View) => void; initialUrls?:
   const [picked, setPicked] = useState<string[]>([]);
   const [videos, setVideos] = useState(5);
   const [period, setPeriod] = useState('week');
-  const [opts, setOpts] = useState<Record<string, any>>({mode: 'compilation', count: 'auto', format: 'horizontal', provider: 'claude', edit: 'advanced'});
+  const [opts, setOpts] = useState<Record<string, any>>({mode: 'compilation', count: 'auto', format: 'horizontal', provider: '', edit: 'advanced'});
   const [err, setErr] = useState('');
   const longform = style === 'longform';
   const montage = style === 'montage';

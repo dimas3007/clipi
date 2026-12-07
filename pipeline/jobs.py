@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 from . import agent, build, captions, ingest, render, signals, transcribe
-from .common import JOBS, OUT, ROOT, account_lang, load_json, log, save_json
+from .common import JOBS, OUT, ROOT, account_lang, default_provider, load_json, log, save_json
 
 COMPILATIONS = ROOT / "compilations"
 FULL_TRANSCRIPT_MAX_SEC = 45 * 60
@@ -22,11 +22,11 @@ DEFAULTS = {
     "mode": "shorts",          # shorts | compilation
     "count": "auto",           # auto = every strong moment (no fixed number) | a number
     "format": "auto",          # auto (facecam if found) | streamer | vertical | crop | horizontal
-    "provider": "claude",      # claude | gemini | manual
+    "provider": None,          # claude | gemini | manual (default: CLIPPER_PROVIDER in .env, else claude)
     "lang": "auto",            # hook/title/caption language: auto = Indonesia for ID creators, else English
     "src_lang": None,          # Whisper language hint
     "whisper": "medium",
-    "encoder": "nvenc",
+    "encoder": "nvenc",        # falls back to x264 (CPU) when there is no NVIDIA GPU
     "max_height": 1080,
     "translate": "auto",       # auto: into the posting account's language (ID creators: id, others: en) | id | en | none
     "chat": True,
@@ -47,7 +47,9 @@ _lock = threading.Lock()
 
 
 def opts_with_defaults(opts: dict | None) -> dict:
-    return {**DEFAULTS, **{k: v for k, v in (opts or {}).items() if v is not None}}
+    o = {**DEFAULTS, **{k: v for k, v in (opts or {}).items() if v is not None}}
+    o["provider"] = o.get("provider") or default_provider()
+    return o
 
 
 def set_status(target: Path, stage: str, message: str = "", state: str = "running", **extra) -> None:
@@ -312,12 +314,13 @@ REACTION_KEYWORDS = [
 ]
 
 
-def add_quote_candidates(jd: Path, sig: dict, transcript: dict, provider: str = "claude") -> dict:
+def add_quote_candidates(jd: Path, sig: dict, transcript: dict, provider: str | None = None) -> dict:
     """Append heartfelt (inspiring / sad / touching) and amazed-reaction candidates (signals.quote) to signals.json once per job.
     Keywords find rough windows; an LLM keeps only the real ones (keywords alone catch "dream house" in-game)."""
     if sig.get("quotes_added") or not transcript.get("segments"):
         return sig
     from . import scan
+    provider = provider or default_provider()
     dur = sig["duration"]
     k = int(min(10, max(3, dur / 1800)))
     windows = [c for c in topic_candidates(transcript, QUOTE_KEYWORDS, dur, k * 3) if c["score"] >= 2]

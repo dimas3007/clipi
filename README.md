@@ -1,7 +1,7 @@
 # AI Clipper
 
 Clipper agentic untuk stream dan video: cari yang sedang trending, temukan momen paling berpotensi viral,
-edit dengan Remotion, render lokal di GPU NVIDIA. Mendukung Shorts terpisah, kompilasi dari banyak video,
+edit dengan Remotion, render lokal (GPU NVIDIA bila ada, CPU bila tidak). Mendukung Shorts terpisah, kompilasi dari banyak video,
 dan stream yang masih live.
 
 ## Isi
@@ -13,20 +13,43 @@ dan stream yang masih live.
 | Kompilasi dari banyak video (cari otomatis atau link sendiri) | `clipper.py compile "<tema>" --search` |
 | Cari stream/video trending (YouTube, watchlist, Twitch) | `clipper.py scout` |
 | UI web lokal dengan preview Remotion Player | `clipper.py serve` lalu buka http://localhost:8765 |
-| Server MCP untuk Claude Code / Claude Desktop | `.mcp.json` (sudah terdaftar) |
+| Server MCP untuk Antigravity / Claude Code | `server/mcp_server.py` (contoh: `mcp.example.json`) |
 
 ## Setup sekali
 
-Butuh Python 3.11+, Node 18+, FFmpeg dengan `h264_nvenc`, driver NVIDIA, dan CLI `claude` (login) untuk agent default.
+Butuh:
+- **Python 3.11+**, **Node.js 18+**, **FFmpeg** (ada di PATH), **deno** (dipakai yt-dlp untuk tantangan JS YouTube).
+- Salah satu agent pemilih momen: **Gemini API key** (gratis di https://aistudio.google.com/apikey) atau
+  CLI `claude` yang sudah login.
+- GPU NVIDIA opsional. Dengan GPU: Whisper dan encode video pakai GPU. Tanpa GPU: otomatis pakai CPU (lebih lambat).
 
 ```powershell
+git clone https://github.com/dimas3007/clipi.git
+cd clipi
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 cd remotion; npm install; cd ..
 cd ui; npm install; npm run build; cd ..
+copy .env.example .env
 ```
 
+Lalu isi `.env`: `CLIPPER_PROVIDER=gemini` dan `GEMINI_API_KEY=...`. Login YouTube: isi
+`YTDLP_COOKIES_BROWSER=firefox` (baca cookie dari browser yang sudah login YouTube; Chrome di Windows sering diblokir), atau ekspor cookies.txt
+dari browser sendiri ke `.cache\youtube_cookies.txt`. Jangan pernah commit `.env` atau `.cache\`.
+
+Jalankan: `.venv\Scripts\python clipper.py serve`, buka http://localhost:8765.
+
 Semua cache dan file sementara (model Whisper, bundle Remotion, temp) disimpan di `.cache\` dan `.tmp\` di folder proyek, bukan di C:.
+
+### Pakai dari Antigravity (Gemini)
+
+1. Buka folder repo di Antigravity. Agent membaca `GEMINI.md` / `AGENTS.md` untuk konteks proyek.
+2. Daftarkan server MCP: di panel Agent, menu `...` > MCP Servers > Manage MCP Servers > View raw config,
+   tempel isi `mcp.example.json` dan ganti `C:/path/to/clipi` dengan lokasi repo. Simpan, lalu refresh.
+3. Minta ke agent, misalnya: "scout stream GTA 6 Indonesia terbaru, analisis yang teratas, pilih 5 momen
+   terbaik, jangan render dulu". Agent bisa memakai pemilih bawaan (`auto_pick`, pakai `CLIPPER_PROVIDER`)
+   atau memilih sendiri lewat `get_candidates` + `set_clips` (set `CLIPPER_PROVIDER=manual` agar tidak ada
+   panggilan LLM tambahan dari pipeline).
 
 ## Cara kerja untuk stream panjang
 
@@ -105,9 +128,10 @@ Opsi umum:
 
 Pengembangan UI: `cd ui; npm run dev` (port 5173, proxy ke API 8765).
 
-## MCP (agentic dengan Claude)
+## MCP (agentic dengan Claude Code atau Antigravity)
 
-`.mcp.json` di root proyek mendaftarkan server `clipper`. Buka Claude Code di folder ini (CLI `claude` atau tab Code
+Antigravity: lihat "Pakai dari Antigravity" di atas. Claude Code: salin `mcp.example.json` jadi `.mcp.json`
+(ganti path-nya) untuk mendaftarkan server `clipper`. Buka Claude Code di folder ini (CLI `claude` atau tab Code
 di aplikasi desktop), setujui server `clipper` saat diminta, lalu minta
 misalnya: "cari 3 stream GTA 6 Indonesia paling ramai hari ini, analisis yang teratas, pilih 5 momen terbaik, render".
 

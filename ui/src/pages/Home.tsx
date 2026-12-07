@@ -73,7 +73,8 @@ export function OptionsFields({opts, set, hide = []}: {opts: Record<string, any>
       </label>
       <label>
         Agent
-        <select value={opts.provider || 'claude'} onChange={f('provider')}>
+        <select value={opts.provider || ''} onChange={f('provider')}>
+          <option value="">Default (CLIPPER_PROVIDER in .env)</option>
           <option value="claude">Claude</option>
           <option value="gemini">Gemini (API key)</option>
           <option value="manual">Manual / via MCP</option>
@@ -201,7 +202,7 @@ export function Home({go}: {go: (v: View) => void}) {
   );
   const [url, setUrl] = useState('');
   const [showOpts, setShowOpts] = useState(false);
-  const [opts, setOpts] = useState<Record<string, any>>({mode: 'shorts', count: 'auto', format: 'auto', provider: 'claude', branding: 'auto'});
+  const [opts, setOpts] = useState<Record<string, any>>({mode: 'shorts', count: 'auto', format: 'auto', provider: '', branding: 'auto'});
   const [live, setLive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
