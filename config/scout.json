@@ -1,0 +1,95 @@
+{
+  "topic": "GTA 6",
+  "keywords": [
+    "gta 6",
+    "gta vi",
+    "gta6",
+    "grand theft auto vi",
+    "grand theft auto 6"
+  ],
+  "queries": {
+    "global": [
+      "gta 6",
+      "gta 6 gameplay",
+      "gta 6 reaction",
+      "gta 6 funny moments"
+    ],
+    "id": [
+      "gta 6 indonesia",
+      "gta 6 live indo",
+      "main gta 6",
+      "gta 6 lucu",
+      "gta 6 bahasa indonesia"
+    ]
+  },
+  "twitch_game": "Grand Theft Auto VI",
+  "twitch_languages": [
+    "id",
+    "en"
+  ],
+  "min_live_viewers": 500,
+  "min_views": 5000,
+  "watchlist": [
+    {
+      "name": "Windah Basudara",
+      "youtube": "@windahbasudara",
+      "region": "id"
+    },
+    {
+      "name": "DEANKT",
+      "youtube": "@deanDEANKT",
+      "region": "id"
+    },
+    {
+      "name": "MiawAug",
+      "youtube": "@MiawAug",
+      "region": "id"
+    },
+    {
+      "name": "Tara Arts Game Indonesia",
+      "youtube": "@taraartsgameindonesia",
+      "region": "id"
+    },
+    {
+      "name": "Luthfi Halimawan",
+      "youtube": "@LuthfiHalimawan",
+      "region": "id"
+    },
+    {
+      "name": "IShowSpeed",
+      "youtube": "@IShowSpeed",
+      "region": "global"
+    },
+    {
+      "name": "Kai Cenat",
+      "youtube": "@KaiCenatLive",
+      "twitch": "kaicenat",
+      "region": "global"
+    },
+    {
+      "name": "ohnepixel",
+      "youtube": "@ohnepixel",
+      "twitch": "ohnepixel",
+      "region": "global"
+    },
+    {
+      "name": "Jynxzi",
+      "youtube": "@Jynxzi",
+      "twitch": "jynxzi",
+      "region": "global"
+    }
+  ],
+  "exclude_channels": [
+    "Rockstar Games",
+    "IGN",
+    "GameSpot",
+    "PlayStation",
+    "Xbox"
+  ],
+  "exclude_title_words": [
+    "no commentary",
+    "walkthrough",
+    "trailer",
+    "review"
+  ]
+}

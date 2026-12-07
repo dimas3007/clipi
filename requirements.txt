@@ -1,0 +1,11 @@
+yt-dlp
+numpy
+faster-whisper
+google-genai
+opencv-python-headless<5
+fastapi
+uvicorn[standard]
+mcp
+# CUDA libs for faster-whisper on GPU (Windows/Linux)
+nvidia-cublas-cu12
+nvidia-cudnn-cu12==9.*

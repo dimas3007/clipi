@@ -1,0 +1,30 @@
+{
+  "_catatan": "Preset branding. 'channels' = otomatis dipakai untuk channel itu; preset juga bisa dipilih manual per job/klip di UI (opsi Branding). watermark.mode: fullframe = PNG 1080x1920 apa adanya, auto = logo dipotong dan ditaruh di zona aman. outro = video wajib di akhir.",
+  "motionklip": {
+    "name": "Motion Klip",
+    "channels": [
+      "Windah Basudara"
+    ],
+    "campaign": "Motion Klip - Windah Basudara GTA VI",
+    "watermark": {
+      "file": "assets/watermark_motionklip.png",
+      "mode": "fullframe"
+    },
+    "outro": "assets/outro_motionklip.mp4",
+    "hashtags": [
+      "#windahbasudara",
+      "#GTAVI",
+      "#windahGTAVI",
+      "#motionklip",
+      "#ezklip"
+    ],
+    "hide_credit": true,
+    "brief": [
+      "Hanya momen Windah Basudara main GTA VI, wajib ada gameplay GTA VI di layar + Windah (meme, epic moment, lucu, dll).",
+      "Dilarang narasi negatif terhadap pihak/brand lain, isu sensitif, SARA, kata tidak pantas atau menghina.",
+      "Dilarang memutar konteks secara menyesatkan: hook dan judul harus sesuai kejadian sebenarnya.",
+      "Boleh bahas rekor views/peak viewers bila relevan."
+    ],
+    "required": true
+  }
+}
