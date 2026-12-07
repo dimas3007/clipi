@@ -10,9 +10,16 @@ import {Clip, MainProps} from './types';
 
 // Rendering: <Video> from @remotion/media decodes with WebCodecs (lighter than OffthreadVideo's CPU
 // decoder). The player preview keeps OffthreadVideo. Props can force one: videoEngine 'media' | 'offthread'.
+// Renders stay silent: FFmpeg mixes clip audio, SFX and outro afterwards (render.build_audio). The player
+// preview plays the clip's own sound so you can judge the moment.
 const BaseVideo: React.FC<{src: string; engine?: string}> = ({src, engine}) => {
-  const useMedia = engine ? engine === 'media' : getRemotionEnvironment().isRendering;
-  return useMedia ? <Video src={staticFile(src)} muted /> : <OffthreadVideo src={staticFile(src)} muted />;
+  const rendering = getRemotionEnvironment().isRendering;
+  const useMedia = engine ? engine === 'media' : rendering;
+  return useMedia ? (
+    <Video src={staticFile(src)} muted={rendering} />
+  ) : (
+    <OffthreadVideo src={staticFile(src)} muted={rendering} />
+  );
 };
 
 const ClipScene: React.FC<{clip: Clip; engine?: string}> = ({clip, engine}) => {

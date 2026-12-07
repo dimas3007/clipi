@@ -226,7 +226,16 @@ def render(props: Path, out_mp4: Path, encoder: str = "nvenc", concurrency: int 
     if encoder == "nvenc" and not nvenc_ok():
         encoder = "x264"  # no NVIDIA GPU: Remotion encodes on the CPU
     if encoder == "x264":
-        _remotion([rel_out, "--codec=h264", "--x264-preset=veryfast"], props, concurrency)
+        # The composition is silent (clip audio, SFX and outro are mixed by FFmpeg), so mux that mix in.
+        tmp = TMP / "frames" / out_mp4.stem
+        tmp.mkdir(parents=True, exist_ok=True)
+        silent = tmp / "video.mp4"
+        _remotion([_rel(silent), "--codec=h264", "--x264-preset=veryfast", "--muted"], props, concurrency)
+        wav = tmp / "audio.wav"
+        build_audio(pdata, wav)
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent), "-i", str(wav), "-map", "0:v", "-map", "1:a",
+             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out_mp4)])
+        shutil.rmtree(tmp, ignore_errors=True)
         export_meta(pdata, out_mp4)
         return out_mp4
 
